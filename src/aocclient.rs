@@ -1,3 +1,5 @@
+use std::error;
+use std::fmt;
 use std::sync::Arc;
 use std::sync::RwLock;
 
@@ -42,6 +44,31 @@ impl reqwest::cookie::CookieStore for AocSessionCookieStore {
     }
 }
 
+#[derive(Debug)]
+pub enum Error {
+    HttpError(reqwest::Error),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "error") // TODO
+    }
+}
+
+impl error::Error for Error {
+    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+        match *self {
+            Self::HttpError(ref e) => Some(e),
+        }
+    }
+}
+
+impl From<reqwest::Error> for Error {
+    fn from(e: reqwest::Error) -> Error {
+        Error::HttpError(e)
+    }
+}
+
 pub struct AocClient {
     base_url: String,
     cookie_store: Arc<AocSessionCookieStore>,
@@ -49,7 +76,7 @@ pub struct AocClient {
 }
 
 impl AocClient {
-    pub fn new_with_base(base_url: &str) -> AocClient {
+    pub fn new_with_base(base_url: &str) -> Result<AocClient, Error> {
         // We need to use an Arc here because reqwest::ClientBuilder requires an
         // Arc<C> of CookieStore:
         // https://docs.rs/reqwest/latest/reqwest/blocking/struct.ClientBuilder.html
@@ -57,28 +84,25 @@ impl AocClient {
         let client = reqwest::blocking::ClientBuilder::new()
             .user_agent("aoc17")
             .cookie_provider(cookie_store.clone())
-            .build()
-            .unwrap(); // TODO: handle errors
-        AocClient {
+            .build()?;
+        Ok(AocClient {
             base_url: String::from(base_url),
             cookie_store,
             client,
-        }
+        })
     }
 
-    pub fn new() -> AocClient {
+    pub fn new() -> Result<AocClient, Error> {
         Self::new_with_base("https://adventofcode.com/")
     }
 
-    pub fn get_puzzle_input(&self) -> String {
+    pub fn get_puzzle_input(&self) -> Result<String, Error> {
         let url = self.base_url.clone() + "2017/day/18/input";
-        let response = self.client.get(url)
-            .send()
-            .unwrap(); // TODO: handle errors
-        assert!(response.status().is_success());
-        response
-            .text()
-            .unwrap() // TODO: handle errors
+        let response = self.client.get(url).send()?;
+        match response.error_for_status() {
+            Ok(response) => Ok(response.text()?),
+            Err(e) => Err(Error::HttpError(e)),
+        }
     }
 
     pub fn set_cookie(&self, cookie: &str) {
