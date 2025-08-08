@@ -19,5 +19,5 @@ fn server_url(server: &Server) -> String {
 fn test_success() {
     let server = SERVER_POOL.get_server();
     server.expect(Expectation::matching(any()).respond_with(status_code(200)));
-    assert_eq!(get_puzzle_input_with_base(server_url(&server).as_str()), "");
+    assert_eq!(AocClient::new_with_base(server_url(&server).as_str()).get_puzzle_input(), "");
 }
