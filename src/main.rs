@@ -1,4 +1,5 @@
 mod aocclient;
+mod day18;
 
 use std::env;
 
