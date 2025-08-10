@@ -9,7 +9,9 @@ pub struct Error {
 
 impl Error {
     fn new(msg: &str) -> Error {
-        Error { msg: msg.to_string() }
+        Error {
+            msg: msg.to_string(),
+        }
     }
 }
 
@@ -19,17 +21,18 @@ impl fmt::Display for Error {
     }
 }
 
-impl std::error::Error for Error {
-}
+impl std::error::Error for Error {}
 
 pub fn solve(input: &str) -> Result<String, Error> {
     debug!("solving day 19");
-    let data: Vec<Vec<char>> = input.split("\n")
+    let data: Vec<Vec<char>> = input
+        .split("\n")
         .map(|line| line.chars().collect())
         .collect();
     // Find the initial position: (0, x) where x is the position of the '|'
     // char in the first line.
-    let mut x: usize = data[0].iter()
+    let mut x: usize = data[0]
+        .iter()
         .position(|ch| *ch == '|')
         .ok_or(Error::new("starting position not found"))?;
     let mut y: usize = 0;
@@ -53,27 +56,35 @@ pub fn solve(input: &str) -> Result<String, Error> {
         let sym = data[ny][nx];
         debug!("{nx}, {ny} {sym}");
         match sym {
-            '-' | '|' => {},
+            '-' | '|' => {}
             '+' => {
                 // Plus is always a corner. Find an orthogonal direction to
                 // turn into.
                 for (ndir, (ndir_dx, ndir_dy)) in dirs.iter().enumerate() {
                     // Skip current direction and reversal.
-                    if (dir % 2) == (ndir % 2) { continue; }
+                    if (dir % 2) == (ndir % 2) {
+                        continue;
+                    }
                     let nnx = nx.checked_add_signed(*ndir_dx);
                     let nny = ny.checked_add_signed(*ndir_dy);
-                    if nnx == None || nny == None { continue; }
+                    if nnx == None || nny == None {
+                        continue;
+                    }
                     let nnx = nnx.unwrap();
                     let nny = nny.unwrap();
                     if nny as usize >= data.len() || nnx as usize >= data[0].len() {
                         continue;
                     }
-                    if data[nny][nnx] == ' ' { continue; }
+                    if data[nny][nnx] == ' ' {
+                        continue;
+                    }
                     dir = ndir;
                     break;
                 }
-            },
-            ' ' => { break; },
+            }
+            ' ' => {
+                break;
+            }
             letter => result.push(letter),
         }
         (x, y) = (nx, ny);
@@ -83,12 +94,14 @@ pub fn solve(input: &str) -> Result<String, Error> {
 
 pub fn solve_b(input: &str) -> Result<String, Error> {
     debug!("solving day 19 part 2");
-    let data: Vec<Vec<char>> = input.split("\n")
+    let data: Vec<Vec<char>> = input
+        .split("\n")
         .map(|line| line.chars().collect())
         .collect();
     // Find the initial position: (0, x) where x is the position of the '|'
     // char in the first line.
-    let mut x: usize = data[0].iter()
+    let mut x: usize = data[0]
+        .iter()
         .position(|ch| *ch == '|')
         .ok_or(Error::new("starting position not found"))?;
     let mut y: usize = 0;
@@ -114,27 +127,35 @@ pub fn solve_b(input: &str) -> Result<String, Error> {
         let sym = data[ny][nx];
         debug!("{nx}, {ny} {sym}");
         match sym {
-            '-' | '|' => {},
+            '-' | '|' => {}
             '+' => {
                 // Plus is always a corner. Find an orthogonal direction to
                 // turn into.
                 for (ndir, (ndir_dx, ndir_dy)) in dirs.iter().enumerate() {
                     // Skip current direction and reversal.
-                    if (dir % 2) == (ndir % 2) { continue; }
+                    if (dir % 2) == (ndir % 2) {
+                        continue;
+                    }
                     let nnx = nx.checked_add_signed(*ndir_dx);
                     let nny = ny.checked_add_signed(*ndir_dy);
-                    if nnx == None || nny == None { continue; }
+                    if nnx == None || nny == None {
+                        continue;
+                    }
                     let nnx = nnx.unwrap();
                     let nny = nny.unwrap();
                     if nny as usize >= data.len() || nnx as usize >= data[0].len() {
                         continue;
                     }
-                    if data[nny][nnx] == ' ' { continue; }
+                    if data[nny][nnx] == ' ' {
+                        continue;
+                    }
                     dir = ndir;
                     break;
                 }
-            },
-            ' ' => { break; },
+            }
+            ' ' => {
+                break;
+            }
             letter => result.push(letter),
         }
         (x, y) = (nx, ny);
