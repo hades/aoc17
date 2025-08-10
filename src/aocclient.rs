@@ -94,11 +94,13 @@ fn parse_validation_response(text: &str) -> ValidationResult {
         "your answer is too low",
     ];
     let mut result = ValidationResult::Rejected;
+    // TODO: create automaton statically
     let ac =
         AhoCorasick::new(patterns).expect("AhoCorasick automaton for parse_validation_response()");
     for mat in ac.find_iter(text) {
         result = match mat.pattern().as_usize() {
             0 => {
+                // TODO: create regex statically
                 let re = Regex::new(r"You have (?:(\d+)m )?(\d+)s left to wait")
                     .expect("Regex compilation for parse_validation_response()");
                 re.captures(text)
