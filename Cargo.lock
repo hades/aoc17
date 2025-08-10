@@ -80,11 +80,14 @@ dependencies = [
 name = "aoc17"
 version = "0.1.0"
 dependencies = [
+ "aho-corasick",
  "http",
  "httptest",
  "log",
  "pretty_env_logger",
+ "regex",
  "reqwest",
+ "serde_json",
  "test-log",
 ]
 

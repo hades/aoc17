@@ -2,10 +2,14 @@ use std::error;
 use std::fmt;
 use std::sync::Arc;
 use std::sync::RwLock;
+use std::time::Duration;
 
+use aho_corasick::AhoCorasick;
 use http::HeaderValue;
 use log::debug;
+use regex::Regex;
 use reqwest::Url;
+use serde_json::json;
 
 /// Implements a CookieStore for the sole purpose of transmitting the Advent of Code
 /// session cookie. Will not store any other cookies.
@@ -30,16 +34,14 @@ impl reqwest::cookie::CookieStore for AocSessionCookieStore {
             None => {
                 debug!("AoC cookie has not been set");
                 None
-            },
-            Some(cookie) => {
-                match HeaderValue::from_str(format!("session={cookie}").as_str()) {
-                    Ok(hv) => Some(hv),
-                    Err(e) => {
-                        debug!("failed to create HeaderValue from cookie string: {e}");
-                        None
-                    }
-                }
             }
+            Some(cookie) => match HeaderValue::from_str(format!("session={cookie}").as_str()) {
+                Ok(hv) => Some(hv),
+                Err(e) => {
+                    debug!("failed to create HeaderValue from cookie string: {e}");
+                    None
+                }
+            },
         }
     }
 }
@@ -75,6 +77,59 @@ pub struct AocClient {
     client: reqwest::blocking::Client,
 }
 
+#[derive(Debug, PartialEq)]
+pub enum ValidationResult {
+    Accepted,
+    Rejected,
+    RejectedTooLow,
+    RejectedTooHigh,
+    Throttled(Duration),
+}
+
+fn parse_validation_response(text: &str) -> ValidationResult {
+    let patterns = &[
+        "You gave an answer too recently",
+        "That's the right answer",
+        "your answer is too high",
+        "your answer is too low",
+    ];
+    let mut result = ValidationResult::Rejected;
+    let ac =
+        AhoCorasick::new(patterns).expect("AhoCorasick automaton for parse_validation_response()");
+    for mat in ac.find_iter(text) {
+        result = match mat.pattern().as_usize() {
+            0 => {
+                let re = Regex::new(r"You have (?:(\d+)m )?(\d+)s left to wait")
+                    .expect("Regex compilation for parse_validation_response()");
+                re.captures(text)
+                    .map_or(ValidationResult::Rejected, |caps| {
+                        let minutes = caps.get(1).map_or(0, |minutes| {
+                            if minutes.len() == 0 {
+                                0
+                            } else {
+                                minutes
+                                    .as_str()
+                                    .parse::<u64>()
+                                    .expect("couldn't parse minutes")
+                            }
+                        });
+                        let seconds = caps.get(2).expect("no group in parsed response");
+                        let seconds = seconds
+                            .as_str()
+                            .parse::<u64>()
+                            .expect("couldn't parse seconds");
+                        ValidationResult::Throttled(Duration::from_secs(seconds + 60 * minutes))
+                    })
+            }
+            1 => ValidationResult::Accepted,
+            2 => ValidationResult::RejectedTooHigh,
+            3 => ValidationResult::RejectedTooLow,
+            _ => panic!("did not expect pattern from AhoCorasick"),
+        }
+    }
+    result
+}
+
 impl AocClient {
     pub fn new_with_base(base_url: &str) -> Result<AocClient, Error> {
         // We need to use an Arc here because reqwest::ClientBuilder requires an
@@ -96,11 +151,35 @@ impl AocClient {
         Self::new_with_base("https://adventofcode.com/")
     }
 
-    pub fn get_puzzle_input(&self) -> Result<String, Error> {
-        let url = self.base_url.clone() + "2017/day/18/input";
+    pub fn get_puzzle_input(&self, day: i8) -> Result<String, Error> {
+        let url = self.base_url.clone() + format!("2017/day/{0}/input", day).as_str();
         let response = self.client.get(url).send()?;
         match response.error_for_status() {
             Ok(response) => Ok(response.text()?),
+            Err(e) => Err(Error::HttpError(e)),
+        }
+    }
+
+    pub fn submit_answer(
+        &self,
+        day: i8,
+        level: i8,
+        answer: &str,
+    ) -> Result<ValidationResult, Error> {
+        let url = self.base_url.clone() + format!("2017/day/{0}/answer", day).as_str();
+        let response = self
+            .client
+            .post(url)
+            .body(
+                json!({
+                    "level": level,
+                    "answer": answer,
+                })
+                .to_string(),
+            )
+            .send()?;
+        match response.error_for_status() {
+            Ok(response) => Ok(parse_validation_response(response.text()?.as_str())),
             Err(e) => Err(Error::HttpError(e)),
         }
     }
