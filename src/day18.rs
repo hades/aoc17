@@ -2,6 +2,8 @@ use std::collections::VecDeque;
 
 use log::debug;
 
+use crate::solver::Solver;
+
 #[derive(Copy, Clone, Debug, PartialEq)]
 enum Operand {
     Register(u32),
@@ -240,6 +242,29 @@ fn solve_day18b(input: &str) -> String {
         state.pc += 1;
     }
     send_counter.to_string()
+}
+
+#[derive(Default)]
+pub struct Day18Solver {
+    input: String,
+}
+
+impl Solver for Day18Solver {
+    fn presolve(&mut self, input: String) {
+        self.input = input;
+    }
+
+    fn solve_part_one(&mut self) -> String {
+        solve_day18(self.input.as_str())
+    }
+
+    fn solve_part_two(&mut self) -> String {
+        solve_day18b(self.input.as_str())
+    }
+}
+
+pub fn solver() -> Day18Solver {
+    Day18Solver::default()
 }
 
 #[cfg(test)]

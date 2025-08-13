@@ -2,6 +2,8 @@ use std::fmt;
 
 use log::debug;
 
+use crate::solver::Solver;
+
 #[derive(Debug)]
 pub struct Error {
     msg: String,
@@ -23,7 +25,7 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
-pub fn solve(input: &str) -> Result<String, Error> {
+fn solve(input: &str) -> Result<String, Error> {
     debug!("solving day 19");
     let data: Vec<Vec<char>> = input
         .split("\n")
@@ -92,7 +94,7 @@ pub fn solve(input: &str) -> Result<String, Error> {
     Ok(result)
 }
 
-pub fn solve_b(input: &str) -> Result<String, Error> {
+fn solve_b(input: &str) -> Result<String, Error> {
     debug!("solving day 19 part 2");
     let data: Vec<Vec<char>> = input
         .split("\n")
@@ -161,6 +163,29 @@ pub fn solve_b(input: &str) -> Result<String, Error> {
         (x, y) = (nx, ny);
     }
     Ok(steps.to_string())
+}
+
+#[derive(Default)]
+pub struct Day19Solver {
+    input: String,
+}
+
+impl Solver for Day19Solver {
+    fn presolve(&mut self, input: String) {
+        self.input = input;
+    }
+
+    fn solve_part_one(&mut self) -> String {
+        solve(self.input.as_str()).unwrap()
+    }
+
+    fn solve_part_two(&mut self) -> String {
+        solve_b(self.input.as_str()).unwrap()
+    }
+}
+
+pub fn solver() -> Day19Solver {
+    Day19Solver::default()
 }
 
 #[cfg(test)]
