@@ -1,12 +1,12 @@
+use httptest::Expectation;
+use httptest::Server;
+use httptest::ServerPool;
 use httptest::matchers::all_of;
 use httptest::matchers::contains;
 use httptest::matchers::matches;
 use httptest::matchers::request;
 use httptest::matchers::url_decoded;
 use httptest::responders::status_code;
-use httptest::Expectation;
-use httptest::Server;
-use httptest::ServerPool;
 
 use super::*;
 

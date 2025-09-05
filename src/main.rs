@@ -44,7 +44,7 @@ fn main() {
     let args = Args::parse();
 
     let client = aocclient::AocClient::new().expect("creating AoC client");
-    
+
     // Get the AoC cookie, either from the command line, or from the env variable.
     if let Some(cookie) = args.cookie {
         client.set_cookie(cookie.as_str());
@@ -72,9 +72,10 @@ fn main() {
                 log::info!("part one answer: {answer}");
                 if args.submit {
                     log::info!("submitting part one...");
-                    let result = autosubmit::submit_with_cache(args.day, 1, answer.as_str(), |d, l, a| {
-                        client.submit_answer(d, l, a).unwrap()
-                    });
+                    let result =
+                        autosubmit::submit_with_cache(args.day, 1, answer.as_str(), |d, l, a| {
+                            client.submit_answer(d, l, a).unwrap()
+                        });
                     log::info!("part one submission result: {result:?}");
                 }
             }
@@ -83,9 +84,10 @@ fn main() {
             log::info!("part two answer: {answer}");
             if args.submit {
                 log::info!("submitting part two...");
-                let result = autosubmit::submit_with_cache(args.day, 2, answer.as_str(), |d, l, a| {
-                    client.submit_answer(d, l, a).unwrap()
-                });
+                let result =
+                    autosubmit::submit_with_cache(args.day, 2, answer.as_str(), |d, l, a| {
+                        client.submit_answer(d, l, a).unwrap()
+                    });
                 log::info!("part one submission result: {result:?}");
             }
         }
