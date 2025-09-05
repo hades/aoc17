@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::error;
 use std::fmt;
 use std::sync::Arc;
@@ -9,7 +10,6 @@ use http::HeaderValue;
 use log::debug;
 use regex::Regex;
 use reqwest::Url;
-use serde_json::json;
 
 /// Implements a CookieStore for the sole purpose of transmitting the Advent of Code
 /// session cookie. Will not store any other cookies.
@@ -139,7 +139,7 @@ impl AocClient {
         // https://docs.rs/reqwest/latest/reqwest/blocking/struct.ClientBuilder.html
         let cookie_store = Arc::new(AocSessionCookieStore::new());
         let client = reqwest::blocking::ClientBuilder::new()
-            .user_agent("aoc17")
+            .user_agent("aoc17 (https://github.com/hades/aoc17)")
             .cookie_provider(cookie_store.clone())
             .build()?;
         Ok(AocClient {
@@ -169,17 +169,15 @@ impl AocClient {
         answer: &str,
     ) -> Result<ValidationResult, Error> {
         let url = self.base_url.clone() + format!("2017/day/{0}/answer", day).as_str();
-        let response = self
+        let request = self
             .client
             .post(url)
-            .body(
-                json!({
-                    "level": level,
-                    "answer": answer,
-                })
-                .to_string(),
-            )
-            .send()?;
+            .form(&HashMap::from([
+                ("level", level.to_string()),
+                ("answer", answer.to_string()),
+            ]))
+            .build()?;
+        let response = self.client.execute(request)?;
         match response.error_for_status() {
             Ok(response) => Ok(parse_validation_response(response.text()?.as_str())),
             Err(e) => Err(Error::HttpError(e)),

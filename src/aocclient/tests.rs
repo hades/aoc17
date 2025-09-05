@@ -1,9 +1,8 @@
 use httptest::matchers::all_of;
 use httptest::matchers::contains;
-use httptest::matchers::eq;
-use httptest::matchers::json_decoded;
 use httptest::matchers::matches;
 use httptest::matchers::request;
+use httptest::matchers::url_decoded;
 use httptest::responders::status_code;
 use httptest::Expectation;
 use httptest::Server;
@@ -41,10 +40,8 @@ fn submit_answer_test(body: &'static str, expected_result: ValidationResult) {
         request::method("POST"),
         request::path(matches("/2017/day/19/answer")),
         request::headers(contains(("cookie", "session=deadbeef"))),
-        request::body(json_decoded(eq(serde_json::json!({
-            "level": 1,
-            "answer": "THE ANSWER",
-        })))),
+        request::body(url_decoded(contains(("level", "1")))),
+        request::body(url_decoded(contains(("answer", "THE ANSWER")))),
     ];
     server.expect(Expectation::matching(m).respond_with(status_code(200).body(body)));
     let client =
