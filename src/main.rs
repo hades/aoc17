@@ -2,6 +2,8 @@ mod aocclient;
 mod autosubmit;
 mod day18;
 mod day19;
+mod day20;
+mod day21;
 mod solver;
 
 use std::env;
@@ -29,6 +31,8 @@ fn solver_for_day(day: i8) -> Option<Box<dyn Solver>> {
     match day {
         18 => Some(Box::new(day18::solver())),
         19 => Some(Box::new(day19::solver())),
+        20 => Some(Box::new(day20::solver())),
+        21 => Some(Box::new(day21::solver())),
         _ => None,
     }
 }
