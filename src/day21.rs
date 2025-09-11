@@ -1,7 +1,6 @@
 use std::collections::HashMap;
 
 use array2d::Array2D;
-use log::debug;
 
 use crate::solver::Solver;
 

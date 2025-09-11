@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::thread::sleep;
 
+use log::debug;
 use serde::Deserialize;
 use serde::Serialize;
 use toml;
@@ -87,20 +88,20 @@ fn record_submission_log(day: i8, level: i8, answer: &str, result: &ValidationRe
         }
         ValidationResult::RejectedTooLow => {
             if let Ok(answer_int) = answer.parse::<i64>() {
-                let mut upper_bound = answer_int;
-                if let Some(old_upper_bound) = entry.upper_bound {
-                    upper_bound = cmp::min(upper_bound, old_upper_bound);
-                }
-                entry.upper_bound = Some(upper_bound);
-            }
-        }
-        ValidationResult::RejectedTooHigh => {
-            if let Ok(answer_int) = answer.parse::<i64>() {
                 let mut lower_bound = answer_int;
                 if let Some(old_lower_bound) = entry.lower_bound {
                     lower_bound = cmp::max(lower_bound, old_lower_bound);
                 }
                 entry.lower_bound = Some(lower_bound);
+            }
+        }
+        ValidationResult::RejectedTooHigh => {
+            if let Ok(answer_int) = answer.parse::<i64>() {
+                let mut upper_bound = answer_int;
+                if let Some(old_upper_bound) = entry.upper_bound {
+                    upper_bound = cmp::min(upper_bound, old_upper_bound);
+                }
+                entry.upper_bound = Some(upper_bound);
             }
         }
         ValidationResult::Throttled(_) => {
@@ -121,6 +122,9 @@ where
 {
     if let Some(result) = check_submission_log(day, level, answer) {
         return result;
+    }
+    if answer == "" || answer == "0" {
+        debug!("cowardly refusing to submit the answer of {answer}");
     }
     let mut result;
     loop {
